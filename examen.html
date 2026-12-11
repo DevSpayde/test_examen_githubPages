@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conecta Empleo — Plataforma Inteligente de Orientación y Búsqueda Laboral</title>
+  <style>
+    :root {
+      /* Paleta 60-30-10 */
+      --bg-dominant: #F8FAFC;      /* 60% Blanco / Gris muy claro */
+      --surface-white: #FFFFFF;
+      --navy-secondary: #0B1F3A;   /* 30% Azul oscuro */
+      --navy-soft: #16325C;
+      --teal-accent: #16B8A6;      /* 10% Turquesa */
+      --teal-dark: #0F8A7C;
+      --teal-light: #E6F8F6;
+
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-color: #CBD5E1;
+      --border-light: #E2E8F0;
+      --warning-bg: #FEF3C7;
+      --warning-text: #92400E;
+      --success-bg: #DCFCE7;
+      --success-text: #166534;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 2px 6px rgba(11, 31, 58, 0.06);
+      --shadow-md: 0 6px 18px rgba(11, 31, 58, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dominant);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--teal-accent);
+      outline-offset: 2px;
+    }
+
+    /* Barra superior institucional (30% Azul oscuro) */
+    header.top-bar {
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background-color: var(--teal-accent);
+      color: var(--navy-secondary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      color: #CBD5E1;
+      display: block;
+    }
+
+    /* Navegación enfocada entre las 3 pantallas */
+    nav.segment-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--teal-accent);
+      color: var(--navy-secondary);
+      border-color: var(--teal-accent);
+      font-weight: 700;
+    }
+
+    /* Banner de Visibilidad del Estado del Sistema + Aviso de Simulación */
+    .system-status-strip {
+      background-color: var(--surface-white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.6rem 1.5rem;
+    }
+
+    .status-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .sim-badge {
+      background-color: #EEF2FF;
+      color: #1E3A8A;
+      border: 1px solid #C7D2FE;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .live-feedback {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: var(--navy-secondary);
+      min-height: 1.5rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--teal-accent);
+      display: inline-block;
+    }
+
+    /* Contenedor Principal */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Encabezado de cada pantalla */
+    .screen-hero {
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .screen-hero h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .screen-hero p {
+      color: #CBD5E1;
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+
+    .hero-pill {
+      background-color: rgba(22, 184, 166, 0.18);
+      border: 1px solid var(--teal-accent);
+      color: #5EEAD4;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Layout general de 2 columnas (Panel de Control / Filtros + Resultados) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tarjetas y paneles */
+    .card {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-secondary);
+    }
+
+    /* Controles de formulario consistentes */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .helper-example {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      display: block;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background-color: var(--surface-white);
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--teal-accent);
+    }
+
+    /* Botones consistentes */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--teal-accent);
+      color: var(--navy-secondary);
+    }
+
+    .btn-primary:hover {
+      background-color: #13a393;
+    }
+
+    .btn-navy {
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+    }
+
+    .btn-navy:hover {
+      background-color: var(--navy-soft);
+    }
+
+    .btn-outline {
+      background-color: var(--surface-white);
+      color: var(--navy-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-dominant);
+      border-color: var(--navy-secondary);
+    }
+
+    .btn-saved {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: #86EFAC;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    /* Caja de explicación de IA */
+    .ai-box {
+      background-color: var(--teal-light);
+      border-left: 4px solid var(--teal-accent);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin: 0.75rem 0;
+      font-size: 0.86rem;
+      color: var(--navy-secondary);
+    }
+
+    .ai-tag {
+      display: inline-block;
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+
+    /* Listas de tarjetas de empleo / cursos */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .item-card {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--teal-accent);
+    }
+
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-secondary);
+    }
+
+    .item-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.6rem 0;
+    }
+
+    .badge {
+      background-color: var(--bg-dominant);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .badge-gap {
+      background-color: var(--warning-bg);
+      border-color: #FDE68A;
+      color: var(--warning-text);
+      font-weight: 600;
+    }
+
+    .badge-match {
+      background-color: var(--success-bg);
+      border-color: #BBF7D0;
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-light);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .action-buttons-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Sección de cursos recomendados dentro de Estudiantes */
+    .two-col-content {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 760px) {
+      .two-col-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Pantalla 2: Tabla comparativa de profesionales */
+    .criteria-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--bg-dominant);
+      border: 1px solid var(--border-color);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-chip input {
+      accent-color: var(--teal-accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-white);
+      margin-top: 1rem;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.9rem;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    table.compare-table th {
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    table.compare-table th:first-child {
+      background-color: #16325C;
+      width: 170px;
+    }
+
+    table.compare-table tr:nth-child(even) td {
+      background-color: #F8FAFC;
+    }
+
+    .offer-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .offer-select-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background-color: var(--bg-dominant);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      cursor: pointer;
+    }
+
+    .offer-select-card.selected {
+      border-color: var(--teal-accent);
+      background-color: var(--teal-light);
+    }
+
+    /* Pantalla 3: Chips de habilidades editables */
+    .skills-chip-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--navy-secondary);
+      color: #FFFFFF;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .skill-tag button {
+      background: none;
+      border: none;
+      color: #5EEAD4;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .skill-tag button:hover {
+      color: #FFFFFF;
+    }
+
+    .add-skill-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .privacy-note {
+      background-color: var(--bg-dominant);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--navy-secondary);
+      color: #CBD5E1;
+      text-align: center;
+      padding: 1.1rem 1.5rem;
+      font-size: 0.83rem;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO Y NAVEGACIÓN -->
+  <header class="top-bar">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">CE</div>
+        <div class="brand-text">
+          <h1>Conecta Empleo</h1>
+          <span>Orientación laboral asistida con control total del usuario</span>
+        </div>
+      </div>
+
+      <nav class="segment-tabs" role="tablist" aria-label="Segmentos de usuario de Conecta Empleo">
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-estudiantes"
+          aria-controls="screen-estudiantes"
+          aria-selected="true"
+          onclick="switchScreen('estudiantes')">
+          1. Estudiantes y Egresados
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-profesionales"
+          aria-controls="screen-profesionales"
+          aria-selected="false"
+          onclick="switchScreen('profesionales')">
+          2. Profesionales con Experiencia
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-reconversion"
+          aria-controls="screen-reconversion"
+          aria-selected="false"
+          onclick="switchScreen('reconversion')">
+          3. Cambio de Sector Laboral
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BARRA DE VISIBILIDAD DEL ESTADO DEL SISTEMA -->
+  <div class="system-status-strip" role="status" aria-live="polite">
+    <div class="status-inner">
+      <div class="live-feedback">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="systemStatusText">Estado del sistema: Mostrando recomendaciones activas para Estudiantes y Recién Egresados.</span>
+      </div>
+      <span class="sim-badge">Simulación interactiva de IA local · Ningún dato se envía a servidores externos</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- PANTALLA 1: ESTUDIANTES UNIVERSITARIOS Y RECIÉN EGRESADOS           -->
+    <!-- =================================================================== -->
+    <section id="screen-estudiantes" class="screen active" role="tabpanel" aria-labelledby="tab-estudiantes">
+      <div class="screen-hero">
+        <div>
+          <h2>Primer Empleo y Cierre de Brechas Formativas</h2>
+          <p>Explora vacantes acordes a tu carrera y descubre cursos concretos para cumplir los requisitos que aún te faltan. Tú decides qué guardar o en qué inscribirte.</p>
+        </div>
+        <div class="hero-pill" id="studentSummaryPill">2 ofertas guardadas · 1 curso inscrito</div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel izquierdo: Preferencias editables y búsqueda -->
+        <aside class="card" aria-label="Preferencias y filtros para estudiantes">
+          <div class="card-header">
+            <h3 class="card-title">Tus preferencias de perfil</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetStudentPrefs()">Restablecer</button>
+          </div>
+
+          <div class="form-group">
+            <label for="stuSearch">Buscar puesto o palabra clave</label>
+            <input type="text" id="stuSearch" placeholder="Ej. Practicante de datos, Soporte, Marketing" oninput="renderStudentScreen()" />
+            <span class="helper-example">Ejemplo: "Análisis de datos", "Desarrollo web" o "Sin experiencia".</span>
+          </div>
+
+          <div class="form-group">
+            <label for="stuCareer">Área de formación</label>
+            <select id="stuCareer" onchange="onStudentPrefChange()">
+              <option value="todas">Todas las áreas</option>
+              <option value="tecnologia" selected>Ingeniería / Sistemas / Datos</option>
+              <option value="negocios">Administración / Marketing / Finanzas</option>
+              <option value="diseno">Diseño UX / Comunicación Digital</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stuModality">Modalidad preferida</label>
+            <select id="stuModality" onchange="onStudentPrefChange()">
+              <option value="todas" selected>Todas las modalidades</option>
+              <option value="Remoto">Remoto</option>
+              <option value="Híbrido">Híbrido</option>
+              <option value="Presencial">Presencial</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="stuSkillHave">Habilidad que ya dominas</label>
+            <input type="text" id="stuSkillHave" value="Excel y fundamentos de programación" onchange="onStudentPrefChange()" />
+            <span class="helper-example">La IA usa este dato para explicarte por qué encajas y qué curso te falta.</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%" onclick="onStudentPrefChange(true)">
+            Actualizar recomendaciones IA
+          </button>
+        </aside>
+
+        <!-- Panel derecho: Ofertas recomendadas + Cursos para cubrir requisitos -->
+        <div class="two-col-content">
+          <!-- Columna de Ofertas Laborales -->
+          <div>
+            <div class="card-header">
+              <h3 class="card-title">Ofertas recomendadas para ti</h3>
+              <span class="badge" id="studentJobsCount">0 ofertas</span>
+            </div>
+            <div id="studentJobsList" class="cards-stack"></div>
+          </div>
+
+          <!-- Columna de Cursos Recomendados -->
+          <div>
+            <div class="card-header">
+              <h3 class="card-title">Cursos para cubrir requisitos</h3>
+              <span class="badge" id="studentCoursesCount">0 cursos</span>
+            </div>
+            <div id="studentCoursesList" class="cards-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 2: PROFESIONALES CON EXPERIENCIA                           -->
+    <!-- =================================================================== -->
+    <section id="screen-profesionales" class="screen" role="tabpanel" aria-labelledby="tab-profesionales">
+      <div class="screen-hero">
+        <div>
+          <h2>Comparador Inteligente de Ofertas Laborales</h2>
+          <p>Selecciona las vacantes que te interesan y personaliza los criterios clave (sueldo, modalidad, ubicación, beneficios y crecimiento). La IA resume las diferencias; tú decides si postular.</p>
+        </div>
+        <div class="hero-pill" id="proSummaryPill">3 ofertas en comparación</div>
+      </div>
+
+      <!-- Configuración de criterios y selección de ofertas -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <h3 class="card-title">1. Elige tus criterios de evaluación (Control del usuario)</h3>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectAllProCriteria()">Marcar todos</button>
+        </div>
+
+        <div class="criteria-pills" role="group" aria-label="Criterios de comparación">
+          <label class="check-chip">
+            <input type="checkbox" value="sueldo" checked onchange="updateProComparison()" />
+            Remuneración (Sueldo)
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" value="modalidad" checked onchange="updateProComparison()" />
+            Modalidad de trabajo
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" value="ubicacion" checked onchange="updateProComparison()" />
+            Ubicación
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" value="beneficios" checked onchange="updateProComparison()" />
+            Beneficios
+          </label>
+          <label class="check-chip">
+            <input type="checkbox" value="crecimiento" checked onchange="updateProComparison()" />
+            Posibilidades de crecimiento
+          </label>
+        </div>
+
+        <div class="form-group" style="max-width: 420px; margin-bottom: 1rem;">
+          <label for="proPriority">Prioridad principal para el resumen IA</label>
+          <select id="proPriority" onchange="updateProComparison()">
+            <option value="equilibrio" selected>Equilibrio entre sueldo, modalidad y crecimiento</option>
+            <option value="sueldo">Maximizar remuneración mensual</option>
+            <option value="remoto">Flexibilidad y trabajo remoto</option>
+            <option value="crecimiento">Proyección de liderazgo y crecimiento</option>
+          </select>
+        </div>
+
+        <div class="card-header" style="margin-top: 1rem;">
+          <h3 class="card-title">2. Selecciona las ofertas a comparar (mínimo 2, máximo 3)</h3>
+          <span class="helper-example" style="margin:0;">Ejemplo: compara un rol remoto con sueldo medio frente a uno híbrido de mayor salario.</span>
+        </div>
+
+        <div id="proOfferSelector" class="offer-selector-grid"></div>
+      </div>
+
+      <!-- Síntesis generada por la IA simulada -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">3. Resumen IA y Tabla Comparativa</h3>
+          <span class="sim-badge">Sin postulación automática</span>
+        </div>
+
+        <div id="proAiSummary" class="ai-box" aria-live="polite"></div>
+
+        <div class="table-wrapper">
+          <table class="compare-table" id="proCompareTable" aria-label="Tabla comparativa de ofertas laborales seleccionadas">
+            <!-- Se renderiza dinámicamente -->
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 3: PERSONAS QUE DESEAN CAMBIAR DE SECTOR LABORAL           -->
+    <!-- =================================================================== -->
+    <section id="screen-reconversion" class="screen" role="tabpanel" aria-labelledby="tab-reconversion">
+      <div class="screen-hero">
+        <div>
+          <h2>Explorador de Transición y Habilidades Transferibles</h2>
+          <p>Identifica cómo tus habilidades actuales abren puertas en nuevos sectores, edita tu perfil libremente y descarta las sugerencias que no encajen contigo.</p>
+        </div>
+        <div class="hero-pill" id="careerSwitchPill">5 habilidades activas</div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel izquierdo: Edición de habilidades transferibles -->
+        <aside class="card" aria-label="Editor de habilidades transferibles">
+          <div class="card-header">
+            <h3 class="card-title">Tus habilidades actuales</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreDismissedRoles()">Restaurar descartadas</button>
+          </div>
+
+          <div class="form-group">
+            <label for="currentSectorInput">Sector de origen</label>
+            <input type="text" id="currentSectorInput" value="Atención al cliente y ventas presenciales" onchange="renderCareerSwitchScreen(true)" />
+            <span class="helper-example">Ejemplo: Educación, Banca, Logística, Salud o Comercio.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="newSkillInput">Agregar una habilidad que ya tienes</label>
+            <div class="add-skill-row">
+              <input type="text" id="newSkillInput" placeholder="Ej. Resolución de conflictos" onkeydown="if(event.key==='Enter'){addTransferableSkill();}" />
+              <button type="button" class="btn btn-primary" onclick="addTransferableSkill()">Añadir</button>
+            </div>
+            <span class="helper-example">Ejemplos: Gestión de equipos, Excel, Negociación, Comunicación empática.</span>
+          </div>
+
+          <div>
+            <label>Habilidades activas en el análisis (haz clic en × para quitar):</label>
+            <div id="skillsChipList" class="skills-chip-container"></div>
+          </div>
+
+          <div class="privacy-note">
+            <strong>Privacidad y control:</strong> Esta herramienta analiza tus habilidades localmente. No compartimos tu perfil con reclutadores ni enviamos postulaciones sin tu confirmación explícita.
+          </div>
+        </aside>
+
+        <!-- Panel derecho: Puestos compatibles en otros sectores -->
+        <div>
+          <div class="card-header">
+            <h3 class="card-title">Puestos compatibles en otros sectores</h3>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <label for="targetSectorFilter" style="margin:0; font-size:0.82rem;">Sector destino:</label>
+              <select id="targetSectorFilter" style="width:auto;" onchange="renderCareerSwitchScreen()">
+                <option value="todos" selected>Todos los sectores</option>
+                <option value="Tecnología y Producto">Tecnología y Producto</option>
+                <option value="Recursos Humanos y Talento">Recursos Humanos y Talento</option>
+                <option value="Operaciones y Proyectos">Operaciones y Proyectos</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="switchRolesList" class="cards-stack"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Conecta Empleo · Prototipo interactivo centrado en las personas (HCI) · Todos los datos son simulados en el navegador.
+  </footer>
+
+  <script>
+    // Variables globales contenidas dentro de un objeto único para evitar colisiones y redeclaraciones accidentales
+    const appState = {
+      studentJobs: [
+        {
+          id: "stu-job-1",
+          title: "Practicante Preprofesional de Analítica de Datos",
+          company: "Andes Tech Solutions",
+          area: "tecnologia",
+          modality: "Híbrido",
+          location: "Lima (San Isidro) · 2 días oficina",
+          salary: "S/ 1,400 / mes (Subvención)",
+          requirementsMet: ["Excel intermedio", "Lógica analítica"],
+          missingRequirement: "Consultas básicas en SQL",
+          relatedCourseId: "course-sql",
+          saved: true,
+          applied: false
+        },
+        {
+          id: "stu-job-2",
+          title: "Asistente Junior de Desarrollo Web Frontend",
+          company: "NubeDigital Studio",
+          area: "tecnologia",
+          modality: "Remoto",
+          location: "100% Remoto (Perú)",
+          salary: "S/ 2,100 / mes",
+          requirementsMet: ["HTML5 y CSS3", "Control de versiones básico"],
+          missingRequirement: "JavaScript moderno (ES6+)",
+          relatedCourseId: "course-js",
+          saved: false,
+          applied: false
+        },
+        {
+          id: "stu-job-3",
+          title: "Trainee de Marketing Digital y Contenidos",
+          company: "Impulsa Marca",
+          area: "negocios",
+          modality: "Híbrido",
+          location: "Lima (Miraflores)",
+          salary: "S/ 1,650 / mes",
+          requirementsMet: ["Redacción comercial", "Manejo de redes"],
+          missingRequirement: "Analítica web con Google Analytics 4",
+          relatedCourseId: "course-ga4",
+          saved: true,
+          applied: false
+        },
+        {
+          id: "stu-job-4",
+          title: "Practicante de Diseño UX / UI",
+          company: "FinanzaClara",
+          area: "diseno",
+          modality: "Remoto",
+          location: "Remoto",
+          salary: "S/ 1,500 / mes",
+          requirementsMet: ["Empatía con usuarios", "Wireframing básico"],
+          missingRequirement: "Prototipado interactivo y accesibilidad",
+          relatedCourseId: "course-ux",
+          saved: false,
+          applied: false
+        }
+      ],
+      studentCourses: [
+        {
+          id: "course-sql",
+          title: "SQL desde Cero para Análisis de Negocio",
+          provider: "Academia Conecta · Gratuito",
+          duration: "14 horas · A tu ritmo",
+          coversSkill: "Consultas básicas en SQL",
+          enrolled: true
+        },
+        {
+          id: "course-js",
+          title: "JavaScript Práctico para Interfaces Web",
+          provider: "Campus Digital · Becado",
+          duration: "20 horas · Con certificación",
+          coversSkill: "JavaScript moderno (ES6+)",
+          enrolled: false
+        },
+        {
+          id: "course-ga4",
+          title: "Métricas Digitales y Google Analytics 4",
+          provider: "Escuela de Negocios · Gratuito",
+          duration: "10 horas · Casos reales",
+          coversSkill: "Analítica web con Google Analytics 4",
+          enrolled: false
+        },
+        {
+          id: "course-ux",
+          title: "Diseño Accesible y Prototipos en Figma",
+          provider: "Lab UX · Gratuito",
+          duration: "12 horas · Proyecto práctico",
+          coversSkill: "Prototipado interactivo y accesibilidad",
+          enrolled: false
+        }
+      ],
+      proOffers: [
+        {
+          id: "pro-1",
+          title: "Product Manager Semi-Senior",
+          company: "VíaPago Fintech",
+          sueldo: "S/ 8,500 brutos + bono anual",
+          sueldoNum: 8500,
+          modalidad: "Híbrido (2 días en oficina)",
+          ubicacion: "San Isidro, Lima",
+          beneficios: "EPS al 100%, horario flexible, vale de alimentación",
+          crecimiento: "Alta: expansión regional con ruta a Lead PM en 18 meses",
+          selected: true,
+          applied: false
+        },
+        {
+          id: "pro-2",
+          title: "Especialista Senior de Operaciones Digitales",
+          company: "LogiCloud Latam",
+          sueldo: "S/ 7,600 brutos",
+          sueldoNum: 7600,
+          modalidad: "100% Remoto",
+          ubicacion: "Cualquier ciudad (Perú)",
+          beneficios: "Bono por internet/home office, 22 días de vacaciones",
+          crecimiento: "Media: equipo consolidado, enfoque en especialización técnica",
+          selected: true,
+          applied: false
+        },
+        {
+          id: "pro-3",
+          title: "Jefe de Proyectos de Transformación",
+          company: "Grupo Corporativo Sol",
+          sueldo: "S/ 9,400 brutos",
+          sueldoNum: 9400,
+          modalidad: "Presencial (4 días) / 1 remoto",
+          ubicacion: "Surco, Lima",
+          beneficios: "EPS familiar 70%, estacionamiento, utilidad anual",
+          crecimiento: "Muy alta: liderazgo directo de 8 personas y gerencia media",
+          selected: true,
+          applied: false
+        },
+        {
+          id: "pro-4",
+          title: "Consultor Senior de Experiencia de Cliente",
+          company: "Kallpa Advisory",
+          sueldo: "S/ 8,000 brutos",
+          sueldoNum: 8000,
+          modalidad: "Híbrido (1 día en oficina)",
+          ubicacion: "Miraflores, Lima",
+          beneficios: "Capacitación internacional, viernes cortos todo el año",
+          crecimiento: "Alta: exposición con clientes corporativos diversos",
+          selected: false,
+          applied: false
+        }
+      ],
+      userTransferSkills: [
+        "Escucha activa y empatía",
+        "Resolución de problemas bajo presión",
+        "Comunicación clara con clientes",
+        "Organización y seguimiento",
+        "Trabajo en equipo"
+      ],
+      careerSwitchRoles: [
+        {
+          id: "switch-1",
+          title: "Especialista en Customer Success (Éxito del Cliente)",
+          sector: "Tecnología y Producto",
+          salaryRange: "S/ 3,800 – S/ 4,800 · Híbrido / Remoto",
+          matchedSkills: ["Escucha activa y empatía", "Comunicación clara con clientes", "Resolución de problemas bajo presión"],
+          skillsToDevelop: ["Uso básico de CRM (HubSpot o Salesforce)", "Métricas de retención (NPS y Churn)"],
+          exampleTask: "Ejemplo real: acompañar a empresas que adoptan un software nuevo para asegurar que aprovechen todas sus funciones.",
+          dismissed: false,
+          saved: false
+        },
+        {
+          id: "switch-2",
+          title: "Analista de Experiencia del Colaborador y Talento",
+          sector: "Recursos Humanos y Talento",
+          salaryRange: "S/ 3,500 – S/ 4,400 · Híbrido",
+          matchedSkills: ["Escucha activa y empatía", "Organización y seguimiento", "Trabajo en equipo"],
+          skillsToDevelop: ["Entrevistas por competencias", "Indicadores básicos de clima laboral"],
+          exampleTask: "Ejemplo real: diseñar procesos de bienvenida (onboarding) y dar seguimiento al bienestar de nuevos ingresos.",
+          dismissed: false,
+          saved: false
+        },
+        {
+          id: "switch-3",
+          title: "Coordinador Junior de Operaciones y Soporte",
+          sector: "Operaciones y Proyectos",
+          salaryRange: "S/ 3,600 – S/ 4,500 · Híbrido",
+          matchedSkills: ["Resolución de problemas bajo presión", "Organización y seguimiento", "Trabajo en equipo"],
+          skillsToDevelop: ["Tableros Kanban (Trello / Jira)", "Reportes operativos en hojas de cálculo"],
+          exampleTask: "Ejemplo real: coordinar tiempos de entrega entre áreas internas y resolver incidencias antes de que afecten al usuario.",
+          dismissed: false,
+          saved: false
+        }
+      ]
+    };
+
+    /* =========================================================================
+       SISTEMA DE NAVEGACIÓN Y ESTADO GENERAL
+       ========================================================================= */
+
+    function updateSystemStatus(message) {
+      const statusEl = document.getElementById("systemStatusText");
+      if (statusEl) {
+        statusEl.textContent = "Estado del sistema: " + message;
+      }
+    }
+
+    function switchScreen(screenKey) {
+      const screens = ["estudiantes", "profesionales", "reconversion"];
+      screens.forEach((key) => {
+        const panel = document.getElementById("screen-" + key);
+        const tab = document.getElementById("tab-" + key);
+        if (panel && tab) {
+          const isTarget = key === screenKey;
+          panel.classList.toggle("active", isTarget);
+          tab.setAttribute("aria-selected", isTarget ? "true" : "false");
+        }
+      });
+
+      const labels = {
+        estudiantes: "Vista activa: Estudiantes y Recién Egresados.",
+        profesionales: "Vista activa: Comparador para Profesionales con Experiencia.",
+        reconversion: "Vista activa: Explorador de Cambio de Sector Laboral."
+      };
+      updateSystemStatus(labels[screenKey]);
+    }
+
+    /* =========================================================================
+       PANTALLA 1: ESTUDIANTES Y RECIÉN EGRESADOS
+       ========================================================================= */
+
+    function onStudentPrefChange(explicitButton = false) {
+      renderStudentScreen();
+      if (explicitButton) {
+        updateSystemStatus("Recomendaciones de ofertas y cursos actualizadas según tus preferencias.");
+      } else {
+        updateSystemStatus("Filtros de perfil aplicados.");
+      }
+    }
+
+    function resetStudentPrefs() {
+      document.getElementById("stuSearch").value = "";
+      document.getElementById("stuCareer").value = "todas";
+      document.getElementById("stuModality").value = "todas";
+      document.getElementById("stuSkillHave").value = "Excel y fundamentos de programación";
+      renderStudentScreen();
+      updateSystemStatus("Preferencias restablecidas a valores iniciales.");
+    }
+
+    function toggleSaveStudentJob(jobId) {
+      const job = appState.studentJobs.find((j) => j.id === jobId);
+      if (!job) return;
+      job.saved = !job.saved;
+      renderStudentScreen();
+      updateSystemStatus(
+        job.saved
+          ? `Oferta guardada: "${job.title}".`
+          : `Oferta quitada de guardados: "${job.title}".`
+      );
+    }
+
+    function applyStudentJob(jobId) {
+      const job = appState.studentJobs.find((j) => j.id === jobId);
+      if (!job) return;
+      job.applied = !job.applied;
+      renderStudentScreen();
+      updateSystemStatus(
+        job.applied
+          ? `Postulación simulada registrada para "${job.title}".`
+          : `Postulación cancelada para "${job.title}".`
+      );
+    }
+
+    function toggleEnrollCourse(courseId) {
+      const course = appState.studentCourses.find((c) => c.id === courseId);
+      if (!course) return;
+      course.enrolled = !course.enrolled;
+      renderStudentScreen();
+      updateSystemStatus(
+        course.enrolled
+          ? `Inscripción confirmada en el curso: "${course.title}".`
+          : `Inscripción cancelada en el curso: "${course.title}".`
+      );
+    }
+
+    function renderStudentScreen() {
+      const searchText = document.getElementById("stuSearch").value.trim().toLowerCase();
+      const careerFilter = document.getElementById("stuCareer").value;
+      const modalityFilter = document.getElementById("stuModality").value;
+      const userSkill = document.getElementById("stuSkillHave").value.trim() || "tu formación base";
+
+      const filteredJobs = appState.studentJobs.filter((job) => {
+        const matchesCareer = careerFilter === "todas" || job.area === careerFilter;
+        const matchesModality = modalityFilter === "todas" || job.modality === modalityFilter;
+        const matchesSearch =
+          !searchText ||
+          job.title.toLowerCase().includes(searchText) ||
+          job.company.toLowerCase().includes(searchText) ||
+          job.missingRequirement.toLowerCase().includes(searchText);
+        return matchesCareer && matchesModality && matchesSearch;
+      });
+
+      const jobsContainer = document.getElementById("studentJobsList");
+      document.getElementById("studentJobsCount").textContent = `${filteredJobs.length} oferta(s)`;
+
+      if (filteredJobs.length === 0) {
+        jobsContainer.innerHTML = `
+          <div class="item-card">
+            <p><strong>No hay ofertas que coincidan con los filtros actuales.</strong></p>
+            <p class="item-subtitle" style="margin-top:0.35rem;">Prueba cambiar el área de formación o restablecer las preferencias.</p>
+          </div>
+        `;
+      } else {
+        jobsContainer.innerHTML = filteredJobs
+          .map((job) => {
+            const relatedCourse = appState.studentCourses.find((c) => c.id === job.relatedCourseId);
+            return `
+              <article class="item-card">
+                <div class="item-top">
+                  <div>
+                    <h4 class="item-title">${job.title}</h4>
+                    <div class="item-subtitle">${job.company} · ${job.location}</div>
+                  </div>
+                  <span class="badge">${job.modality}</span>
+                </div>
+
+                <div class="meta-row">
+                  <span class="badge"><strong>Remuneración:</strong> ${job.salary}</span>
+                  <span class="badge badge-match">Cumples: ${job.requirementsMet.join(", ")}</span>
+                  <span class="badge badge-gap">Requisito por cubrir: ${job.missingRequirement}</span>
+                </div>
+
+                <div class="ai-box">
+                  <span class="ai-tag">IA</span>
+                  <strong>¿Por qué te la recomendamos?</strong> Coincide con <em>${userSkill}</em>. Si completas el curso <strong>"${relatedCourse ? relatedCourse.title : job.missingRequirement}"</strong>, cubrirás el 100% de los requisitos.
+                </div>
+
+                <div class="card-actions">
+                  <div class="action-buttons-group">
+                    <button type="button" class="btn ${job.saved ? "btn-saved" : "btn-outline"} btn-sm" onclick="toggleSaveStudentJob('${job.id}')">
+                      ${job.saved ? "✓ Oferta guardada" : "Guardar oferta"}
+                    </button>
+                    <button type="button" class="btn ${job.applied ? "btn-navy" : "btn-primary"} btn-sm" onclick="applyStudentJob('${job.id}')">
+                      ${job.applied ? "Postulación enviada (Cancelar)" : "Postularme ahora"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      const relevantCourseIds = new Set(filteredJobs.map((j) => j.relatedCourseId));
+      const coursesToShow =
+        filteredJobs.length > 0
+          ? appState.studentCourses.filter((c) => relevantCourseIds.has(c.id))
+          : appState.studentCourses;
+
+      const coursesContainer = document.getElementById("studentCoursesList");
+      document.getElementById("studentCoursesCount").textContent = `${coursesToShow.length} curso(s)`;
+
+      coursesContainer.innerHTML = coursesToShow
+        .map((course) => {
+          return `
+            <article class="item-card">
+              <div class="item-top">
+                <div>
+                  <h4 class="item-title">${course.title}</h4>
+                  <div class="item-subtitle">${course.provider}</div>
+                </div>
+              </div>
+
+              <div class="meta-row">
+                <span class="badge">${course.duration}</span>
+                <span class="badge badge-match">Cubre: ${course.coversSkill}</span>
+              </div>
+
+              <div class="ai-box">
+                <span class="ai-tag">IA</span>
+                Cierra directamente la brecha de <strong>${course.coversSkill}</strong> solicitada en tus vacantes recomendadas.
+              </div>
+
+              <div class="card-actions">
+                <button type="button" class="btn ${course.enrolled ? "btn-saved" : "btn-navy"} btn-sm" onclick="toggleEnrollCourse('${course.id}')">
+                  ${course.enrolled ? "✓ Inscrito (Cancelar)" : "Inscribirme en este curso"}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      const savedCount = appState.studentJobs.filter((j) => j.saved).length;
+      const enrolledCount = appState.studentCourses.filter((c) => c.enrolled).length;
+      document.getElementById("studentSummaryPill").textContent = `${savedCount} oferta(s) guardada(s) · ${enrolledCount} curso(s) inscrito(s)`;
+    }
+
+    /* =========================================================================
+       PANTALLA 2: PROFESIONALES CON EXPERIENCIA
+       ========================================================================= */
+
+    function selectAllProCriteria() {
+      document.querySelectorAll('#screen-profesionales input[type="checkbox"]').forEach((cb) => {
+        cb.checked = true;
+      });
+      updateProComparison();
+      updateSystemStatus("Todos los criterios de comparación activados.");
+    }
+
+    function toggleProOfferSelection(offerId) {
+      const selectedOffers = appState.proOffers.filter((o) => o.selected);
+      const target = appState.proOffers.find((o) => o.id === offerId);
+      if (!target) return;
+
+      if (target.selected && selectedOffers.length <= 2) {
+        updateSystemStatus("Debes mantener al menos 2 ofertas seleccionadas para comparar.");
+        return;
+      }
+      if (!target.selected && selectedOffers.length >= 3) {
+        updateSystemStatus("Máximo 3 ofertas simultáneas para mantener la tabla legible. Desmarca una primero.");
+        return;
+      }
+
+      target.selected = !target.selected;
+      updateProComparison();
+      updateSystemStatus(`Comparación actualizada: "${target.title}" ${target.selected ? "añadida" : "quitada"}.`);
+    }
+
+    function toggleProApply(offerId) {
+      const offer = appState.proOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      offer.applied = !offer.applied;
+      updateProComparison();
+      updateSystemStatus(
+        offer.applied
+          ? `Decisión del usuario: Postulación registrada en "${offer.title}".`
+          : `Postulación cancelada en "${offer.title}".`
+      );
+    }
+
+    function updateProComparison() {
+      const selectorContainer = document.getElementById("proOfferSelector");
+      selectorContainer.innerHTML = appState.proOffers
+        .map((offer) => {
+          return `
+            <div
+              class="offer-select-card ${offer.selected ? "selected" : ""}"
+              role="button"
+              tabindex="0"
+              aria-pressed="${offer.selected}"
+              onclick="toggleProOfferSelection('${offer.id}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleProOfferSelection('${offer.id}');}">
+              <input type="checkbox" ${offer.selected ? "checked" : ""} tabindex="-1" aria-hidden="true" style="margin-top:3px; accent-color:#16B8A6;" />
+              <div>
+                <div style="font-weight:700; font-size:0.9rem; color:#0B1F3A;">${offer.title}</div>
+                <div style="font-size:0.8rem; color:#475569;">${offer.company} · ${offer.sueldo}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const selectedOffers = appState.proOffers.filter((o) => o.selected);
+      document.getElementById("proSummaryPill").textContent = `${selectedOffers.length} ofertas en comparación`;
+
+      const activeCriteria = Array.from(
+        document.querySelectorAll('#screen-profesionales .criteria-pills input[type="checkbox"]:checked')
+      ).map((cb) => cb.value);
+
+      const priority = document.getElementById("proPriority").value;
+      const highestPay = [...selectedOffers].sort((a, b) => b.sueldoNum - a.sueldoNum)[0];
+      const remoteOffer = selectedOffers.find((o) => o.modalidad.includes("Remoto")) || selectedOffers[0];
+
+      let aiInsightText = "";
+      if (priority === "sueldo") {
+        aiInsightText = `Si priorizas remuneración, <strong>${highestPay.title} (${highestPay.company})</strong> ofrece el mayor ingreso mensual (${highestPay.sueldo}), aunque exige mayor presencialidad.`;
+      } else if (priority === "remoto") {
+        aiInsightText = `Si priorizas flexibilidad geográfica, <strong>${remoteOffer.title} (${remoteOffer.company})</strong> destaca por su modalidad (${remoteOffer.modalidad}) sin requerir traslado diario.`;
+      } else if (priority === "crecimiento") {
+        aiInsightText = `Para proyección de liderazgo, <strong>${highestPay.title}</strong> ofrece gestión directa de equipo y ruta a gerencia media.`;
+      } else {
+        aiInsightText = `Comparando ${selectedOffers.length} opciones: <strong>${highestPay.title}</strong> lidera en salario (${highestPay.sueldo}), mientras que <strong>${remoteOffer.title}</strong> brinda mayor flexibilidad (${remoteOffer.modalidad}). Tú decides cuál equilibra mejor tus prioridades.`;
+      }
+
+      document.getElementById("proAiSummary").innerHTML = `
+        <span class="ai-tag">Síntesis IA</span> ${aiInsightText}
+      `;
+
+      const criteriaLabels = {
+        sueldo: "Remuneración",
+        modalidad: "Modalidad",
+        ubicacion: "Ubicación",
+        beneficios: "Beneficios",
+        crecimiento: "Crecimiento"
+      };
+
+      const rowsToRender = activeCriteria.length > 0 ? activeCriteria : ["sueldo", "modalidad"];
+
+      let tableHtml = `
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            ${selectedOffers
+              .map(
+                (o) => `
+              <th>
+                <div>${o.title}</div>
+                <div style="font-weight:400; font-size:0.8rem; color:#CBD5E1;">${o.company}</div>
+              </th>`
+              )
+              .join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsToRender
+            .map(
+              (crit) => `
+            <tr>
+              <td><strong>${criteriaLabels[crit]}</strong></td>
+              ${selectedOffers.map((o) => `<td>${o[crit]}</td>`).join("")}
+            </tr>`
+            )
+            .join("")}
+          <tr>
+            <td><strong>Tu decisión</strong></td>
+            ${selectedOffers
+              .map(
+                (o) => `
+              <td>
+                <button type="button" class="btn ${o.applied ? "btn-saved" : "btn-primary"} btn-sm" onclick="toggleProApply('${o.id}')">
+                  ${o.applied ? "✓ Postulado (Cancelar)" : "Decidir postularme"}
+                </button>
+              </td>`
+              )
+              .join("")}
+          </tr>
+        </tbody>
+      `;
+
+      document.getElementById("proCompareTable").innerHTML = tableHtml;
+    }
+
+    /* =========================================================================
+       PANTALLA 3: CAMBIO DE SECTOR LABORAL
+       ========================================================================= */
+
+    function addTransferableSkill() {
+      const input = document.getElementById("newSkillInput");
+      const val = input.value.trim();
+      if (!val) return;
+
+      if (!appState.userTransferSkills.some((s) => s.toLowerCase() === val.toLowerCase())) {
+        appState.userTransferSkills.push(val);
+        input.value = "";
+        renderCareerSwitchScreen(true);
+        updateSystemStatus(`Habilidad añadida: "${val}". Compatibilidad recalculada.`);
+      } else {
+        updateSystemStatus(`La habilidad "${val}" ya está en tu lista.`);
+      }
+    }
+
+    function removeTransferableSkill(index) {
+      const removed = appState.userTransferSkills.splice(index, 1);
+      renderCareerSwitchScreen(true);
+      updateSystemStatus(`Habilidad quitada: "${removed[0]}".`);
+    }
+
+    function dismissSwitchRole(roleId) {
+      const role = appState.careerSwitchRoles.find((r) => r.id === roleId);
+      if (!role) return;
+      role.dismissed = true;
+      renderCareerSwitchScreen();
+      updateSystemStatus(`Sugerencia descartada: "${role.title}". Puedes restaurarla cuando quieras.`);
+    }
+
+    function restoreDismissedRoles() {
+      appState.careerSwitchRoles.forEach((r) => (r.dismissed = false));
+      renderCareerSwitchScreen();
+      updateSystemStatus("Todas las sugerencias de puestos han sido restauradas.");
+    }
+
+    function toggleSaveSwitchRole(roleId) {
+      const role = appState.careerSwitchRoles.find((r) => r.id === roleId);
+      if (!role) return;
+      role.saved = !role.saved;
+      renderCareerSwitchScreen();
+      updateSystemStatus(
+        role.saved
+          ? `Ruta explorada guardada: "${role.title}".`
+          : `Ruta quitada de guardados: "${role.title}".`
+      );
+    }
+
+    function renderCareerSwitchScreen(notify = false) {
+      const chipsContainer = document.getElementById("skillsChipList");
+      chipsContainer.innerHTML = appState.userTransferSkills
+        .map(
+          (skill, idx) => `
+          <span class="skill-tag">
+            ${skill}
+            <button type="button" aria-label="Eliminar habilidad ${skill}" onclick="removeTransferableSkill(${idx})">×</button>
+          </span>`
+        )
+        .join("");
+
+      document.getElementById("careerSwitchPill").textContent = `${appState.userTransferSkills.length} habilidad(es) activa(s)`;
+
+      const sectorFilter = document.getElementById("targetSectorFilter").value;
+      const originSector = document.getElementById("currentSectorInput").value.trim() || "tu experiencia previa";
+
+      const visibleRoles = appState.careerSwitchRoles.filter((role) => {
+        if (role.dismissed) return false;
+        if (sectorFilter !== "todos" && role.sector !== sectorFilter) return false;
+        return true;
+      });
+
+      const rolesContainer = document.getElementById("switchRolesList");
+
+      if (visibleRoles.length === 0) {
+        rolesContainer.innerHTML = `
+          <div class="item-card">
+            <p><strong>No hay sugerencias visibles con el filtro o descarte actual.</strong></p>
+            <p class="item-subtitle" style="margin:0.4rem 0 0.8rem;">Puedes restaurar las sugerencias descartadas o cambiar el sector destino.</p>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreDismissedRoles()">Restaurar sugerencias</button>
+          </div>
+        `;
+        return;
+      }
+
+      rolesContainer.innerHTML = visibleRoles
+        .map((role) => {
+          const dynamicMatches = appState.userTransferSkills.filter((uSkill) =>
+            role.matchedSkills.some((m) => m.toLowerCase().includes(uSkill.toLowerCase()) || uSkill.toLowerCase().includes(m.toLowerCase().split(" ")[0]))
+          );
+          const displayMatches = dynamicMatches.length > 0 ? dynamicMatches : appState.userTransferSkills.slice(0, 2);
+
+          return `
+            <article class="item-card">
+              <div class="item-top">
+                <div>
+                  <h4 class="item-title">${role.title}</h4>
+                  <div class="item-subtitle">Nuevo sector: <strong>${role.sector}</strong> · ${role.salaryRange}</div>
+                </div>
+                <span class="badge badge-match">Transición viable</span>
+              </div>
+
+              <p style="font-size:0.86rem; color:#334155; margin-top:0.4rem;">${role.exampleTask}</p>
+
+              <div class="meta-row">
+                <span class="badge badge-match"><strong>Habilidades transferibles:</strong> ${displayMatches.join(", ") || "Agrega habilidades a la izquierda"}</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="badge badge-gap"><strong>Competencias sugeridas por desarrollar:</strong> ${role.skillsToDevelop.join(" · ")}</span>
+              </div>
+
+              <div class="ai-box">
+                <span class="ai-tag">IA</span>
+                <strong>Conexión detectada:</strong> Tu experiencia en <em>${originSector}</em> aporta trato humano y resolución práctica, altamente valorados en <strong>${role.sector}</strong>.
+              </div>
+
+              <div class="card-actions">
+                <div class="action-buttons-group">
+                  <button type="button" class="btn ${role.saved ? "btn-saved" : "btn-primary"} btn-sm" onclick="toggleSaveSwitchRole('${role.id}')">
+                    ${role.saved ? "✓ Ruta guardada" : "Guardar ruta profesional"}
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="dismissSwitchRole('${role.id}')">
+                    Descartar sugerencia
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      if (notify) {
+        updateSystemStatus("Análisis de habilidades transferibles actualizado.");
+      }
+    }
+
+    // Inicialización al cargar la página
+    document.addEventListener("DOMContentLoaded", () => {
+      renderStudentScreen();
+      updateProComparison();
+      renderCareerSwitchScreen();
+    });
+  </script>
+</body>
+</html>
